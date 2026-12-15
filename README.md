@@ -96,17 +96,6 @@
 
 ### ▍numbers
 
-<p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=rishicds&show_icons=true&include_all_commits=true&count_private=true&hide_rank=true&hide_border=true&bg_color=0a0a0a&title_color=e63946&icon_color=e63946&text_color=bdbdbd" width="49%" alt="stats" />
-  <img src="https://streak-stats.demolab.com?user=rishicds&hide_border=true&background=0a0a0a&ring=e63946&fire=e63946&currStreakLabel=e63946&sideLabels=bdbdbd&currStreakNum=f2f2f2&sideNums=f2f2f2&dates=6e6e6e&stroke=2a2a2a" width="49%" alt="streak" />
-</p>
-
-<p align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=rishicds&hide_border=true&bg_color=0a0a0a&color=bdbdbd&line=e63946&point=f2f2f2&area=true&area_color=b3001b&title_color=e63946" width="100%" alt="activity graph" />
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/rishicds/rishicds/output/snake.svg" width="100%" alt="snake eating my contributions" />
-</p>
+<a href="https://github.com/rishicds?tab=repositories"><img src="./assets/github.svg" width="100%" alt="GitHub contributions heatmap, streaks and top languages for rishicds" /></a>
 
 <a href="mailto:rishipaulstudy@gmail.com"><img src="./assets/footer.svg" width="100%" alt="Building something ambitious? Say hi." /></a>

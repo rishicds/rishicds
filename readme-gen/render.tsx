@@ -8,7 +8,8 @@
  */
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { GitHubCard, fetchGitHub, previewData } from "./github";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -370,6 +371,33 @@ const files: Record<string, React.ReactElement> = {
   "project-perception.svg": <ProjectCard p={projects.perception} />,
   "footer.svg": <Footer />,
 };
+
+// GitHub card: real data in CI (GITHUB_TOKEN), fake data only for PREVIEW_DIR previews.
+// Without either, the committed card is left untouched rather than overwritten with fake numbers.
+const token = process.env.GITHUB_TOKEN;
+const previewDir = process.env.PREVIEW_DIR;
+if (token) {
+  try {
+    files["github.svg"] = <GitHubCard g={await fetchGitHub("rishicds", token)} Svg={Svg} W={W} />;
+  } catch (e) {
+    console.warn("! GitHub fetch failed, keeping the last github.svg:", (e as Error).message);
+  }
+} else if (previewDir) {
+  mkdirSync(previewDir, { recursive: true });
+  writeFileSync(join(previewDir, "github.svg"), renderToStaticMarkup(<GitHubCard g={previewData()} Svg={Svg} W={W} />));
+  console.log("✓ github.svg (preview data) →", previewDir);
+}
+if (!files["github.svg"] && !existsSync(join(out, "github.svg"))) {
+  files["github.svg"] = (
+    <Svg h={120} title="GitHub stats syncing">
+      <rect x="1" y="1" width={W - 2} height="118" rx="16" fill={C.panel} stroke={C.line} strokeWidth="2" />
+      <circle cx="44" cy="60" r="6" fill={C.red} />
+      <circle className="pulse" cx="44" cy="60" r="6" fill={C.red} />
+      <text x="64" y="67" fontSize="20" fill={C.light}>syncing live stats from GitHub…</text>
+    </Svg>
+  );
+}
+
 for (const [name, el] of Object.entries(files)) {
   writeFileSync(join(out, name), renderToStaticMarkup(el));
   console.log("✓", name);

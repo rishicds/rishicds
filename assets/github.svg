@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="120" viewBox="0 0 800 120" role="img" aria-label="GitHub stats syncing"><title>GitHub stats syncing</title><style>
+  text { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+  .fade-up { opacity: 0; animation: fadeUp .7s cubic-bezier(.2,.7,.2,1) forwards; }
+  .fade { opacity: 0; animation: fade .8s ease forwards; }
+  .blink { animation: blink 1s steps(1) infinite; }
+  .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.2s ease-out infinite; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes pulse { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3.2); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+  }
+</style><rect x="1" y="1" width="798" height="118" rx="16" fill="#111111" stroke="#262626" stroke-width="2"></rect><circle cx="44" cy="60" r="6" fill="#e63946"></circle><circle class="pulse" cx="44" cy="60" r="6" fill="#e63946"></circle><text x="64" y="67" font-size="20" fill="#d6d6d6">syncing live stats from GitHub…</text></svg>

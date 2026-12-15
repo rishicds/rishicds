@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
     paths: ["readme-gen/**"]
+  schedule:
+    - cron: "17 3 * * *" # daily refresh of the GitHub stats card
   workflow_dispatch:
 
 jobs:
@@ -21,6 +23,9 @@ jobs:
       - name: Render SVGs
         working-directory: readme-gen
         run: npm install --no-audit --no-fund && npm run build
+        env:
+          # Optional: add a GH_STATS_TOKEN secret (a PAT) to count private contributions too.
+          GITHUB_TOKEN: ${{ secrets.GH_STATS_TOKEN || github.token }}
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
