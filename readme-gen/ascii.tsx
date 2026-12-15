@@ -43,28 +43,30 @@ let uid = 0;
 /** n looping frames, each visible for dur/n seconds. Returns css + per-frame props. */
 function frameAnim(n: number, dur: number) {
   const id = `f${uid++}`;
+  // visibility (not opacity): hidden frames are skipped entirely when painting
   const css = `
-    .${id} { opacity: 0; animation: ${id} ${dur}s step-end infinite; }
-    @keyframes ${id} { 0% { opacity: 1; } ${(100 / n).toFixed(4)}% { opacity: 0; } 100% { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .${id} { animation: none; } .${id}.k0 { opacity: 1; } }
+    .${id} { visibility: hidden; animation: ${id} ${dur}s step-end infinite; }
+    @keyframes ${id} { 0% { visibility: visible; } ${(100 / n).toFixed(4)}% { visibility: hidden; } 100% { visibility: hidden; } }
+    @media (prefers-reduced-motion: reduce) { .${id} { animation: none; } .${id}.k0 { visibility: visible; } }
   `;
   const props = (i: number) => ({ className: `${id} k${i}`, style: { animationDelay: `${(i * dur / n - dur).toFixed(3)}s` } });
   return { css, props };
 }
 
-/** One text row per grid line, forced to exact width so columns line up in any monospace font. */
-function Rows({ rows, x, y, cw, lh, size, fill, weight }: {
-  rows: string[]; x: number; y: number; cw: number; lh: number; size: number; fill: string; weight?: number;
+/**
+ * A whole char grid as ONE <text> with a <tspan> per row. Font size is derived from the
+ * cell width (monospace advance ≈ 0.6em), so no per-glyph textLength fitting is needed,
+ * which keeps repaints cheap.
+ */
+function Rows({ rows, x, y, cw, lh, fill, weight }: {
+  rows: string[]; x: number; y: number; cw: number; lh: number; size?: number; fill: string; weight?: number;
 }) {
+  const kept = rows.map((r, i) => [r.trimEnd(), i] as const).filter(([r]) => r.trim());
+  if (!kept.length) return null;
   return (
-    <>
-      {rows.map((r, i) =>
-        r.trim() ? (
-          <text key={i} x={x} y={y + i * lh} fontSize={size} fill={fill} fontWeight={weight}
-            textLength={(r.length * cw).toFixed(1)} lengthAdjust="spacing" xmlSpace="preserve">{r}</text>
-        ) : null,
-      )}
-    </>
+    <text x={x} y={y} fontSize={(cw / 0.6).toFixed(2)} fill={fill} fontWeight={weight} xmlSpace="preserve">
+      {kept.map(([r, i]) => <tspan key={i} x={x} y={(y + i * lh).toFixed(1)}>{r}</tspan>)}
+    </text>
   );
 }
 
@@ -123,9 +125,9 @@ function bitmap(word: string) {
 
 export function Hero() {
   const H = 440;
-  const cols = 112, rows = 34;
+  const cols = 96, rows = 29;
   const cw = (W - 24) / cols, lh = (H - 16) / rows, size = 11;
-  const n = 12, dur = 3.6;
+  const n = 45, dur = 3;
   const fa = frameAnim(n, dur);
   const nameRow = 11.5, nameCol = cols / 2;
 
@@ -160,6 +162,8 @@ export function Hero() {
   const rand = rng(42);
   const noise = "#@$%&*+=?/\\|<>{}[]~^";
   const scrambles = 7, sdt = 0.14;
+  const cellPath = (dx: number, dy: number) =>
+    cells.map(([c, r]) => `M${(nx + c * ncw + dx).toFixed(1)} ${(ny + r * nlh + dy).toFixed(1)}h${(ncw - 1.5).toFixed(1)}v${nlh - 2}h-${(ncw - 1.5).toFixed(1)}z`).join("");
 
   const css = fa.css + `
     .glitch { opacity: 0; animation: glitch 5s steps(1) 2.6s infinite; }
@@ -189,23 +193,28 @@ export function Hero() {
         <text x="24" y="34" fontSize="13" fill={C.dim}><tspan fill={C.red}>rishi@kolkata</tspan>:~$ ./hello.sh</text>
         <text x={W - 24} y="34" fontSize="13" fill={C.dim} textAnchor="end">[ v3 ]</text>
 
-        {/* scramble frames */}
-        {Array.from({ length: scrambles }, (_, s) => (
-          <g key={s} className="once" style={{ animationDelay: `${0.3 + s * sdt}s`, animationDuration: `${sdt}s` }}>
-            {cells.map(([c, r], k) => (rand() < 0.55 + s * 0.06 ? (
-              <text key={k} x={nx + c * ncw + ncw / 2} y={ny + r * nlh + nlh * 0.78} fontSize="15" fontWeight="700"
-                fill={rand() < 0.25 ? C.red : C.light} textAnchor="middle">{noise[Math.floor(rand() * noise.length)]}</text>
-            ) : null))}
-          </g>
-        ))}
-        {/* solid name */}
+        {/* scramble frames: random glyphs in the name's cells, one packed grid per frame */}
+        {Array.from({ length: scrambles }, (_, s) => {
+          const lit = bm.map((row) => row.split("").map(() => " "));
+          const hot = bm.map((row) => row.split("").map(() => " "));
+          for (const [c, r] of cells) {
+            if (rand() >= 0.55 + s * 0.06) continue;
+            const ch = noise[Math.floor(rand() * noise.length)];
+            (rand() < 0.25 ? hot : lit)[r][c] = ch;
+          }
+          return (
+            <g key={s} className="once" style={{ animationDelay: `${0.3 + s * sdt}s`, animationDuration: `${sdt}s` }}>
+              <Rows rows={lit.map((x) => x.join(""))} x={nx} y={ny + nlh * 0.78} cw={ncw} lh={nlh} fill={C.light} weight={700} />
+              <Rows rows={hot.map((x) => x.join(""))} x={nx} y={ny + nlh * 0.78} cw={ncw} lh={nlh} fill={C.red} weight={700} />
+            </g>
+          );
+        })}
+        {/* solid name: every cell as a subpath of one <path> per colour */}
         <g className="fade" style={d(0.3 + scrambles * sdt)}>
-          {cells.map(([c, r], k) => <rect key={`s${k}`} x={nx + c * ncw + 3} y={ny + r * nlh + 4} width={ncw - 1.5} height={nlh - 2} fill={C.deep} />)}
-          {cells.map(([c, r], k) => <rect key={k} x={nx + c * ncw} y={ny + r * nlh} width={ncw - 1.5} height={nlh - 2} fill={C.white} />)}
+          <path d={cellPath(3, 4)} fill={C.deep} />
+          <path d={cellPath(0, 0)} fill={C.white} />
         </g>
-        <g className="glitch">
-          {cells.map(([c, r], k) => <rect key={k} x={nx + c * ncw} y={ny + r * nlh} width={ncw - 1.5} height={nlh - 2} fill={C.red} />)}
-        </g>
+        <path className="glitch" d={cellPath(0, 0)} fill={C.red} />
 
         <Typed x={nx} y={ny + 5 * nlh + 52} text="creative developer" size={24} fill={C.white} weight={700} start={1.6} dur={0.9} />
         <text className="fade-up" style={d(2.6)} x={nx} y={ny + 5 * nlh + 88} fontSize="16" fill={C.gray}>
@@ -272,7 +281,7 @@ function knotFrames(n: number, cols: number, rows: number) {
 export function About() {
   const H = 420;
   const cols = 42, rows = 24, size = 13, cw = 7.9, lh = 14.6;
-  const n = 48, dur = 7.2;
+  const n = 96, dur = 4;
   const fa = frameAnim(n, dur);
   const frames = knotFrames(n, cols, rows);
   const pick = (ch: string) => ("*#$@".includes(ch) ? 2 : ":;=!".includes(ch) ? 1 : 0);
@@ -390,7 +399,7 @@ export const works: Record<string, Work> = {
 
 export function WorkCard({ w }: { w: Work }) {
   const H = 232;
-  const n = 16, dur = 3.2;
+  const n = 60, dur = 3;
   const fa = frameAnim(n, dur);
   const frames = w.anim(n);
   const size = 14, cw = 8.4, lh = 18;
@@ -457,7 +466,7 @@ export function Activity({ g }: { g: GitHubData }) {
   const fmt = (x: number) => x.toLocaleString("en-US");
   const css = `
     .col { opacity: 0; animation: fade .2s ease forwards; }
-    .sweep { animation: sweep 6s linear infinite 2.5s; opacity: 0; }
+    .sweep { animation: sweep 6s steps(${cols}) infinite 2.5s; opacity: 0; }
     @keyframes sweep { 0% { transform: translateX(0); opacity: 0; } 4% { opacity: 1; } 96% { opacity: 1; } 100% { transform: translateX(${W - gx * 2}px); opacity: 0; } }
     .bar { transform-box: fill-box; transform-origin: left; transform: scaleX(0); animation: grow 1s cubic-bezier(.2,.7,.2,1) forwards; }
     @keyframes grow { to { transform: scaleX(1); } }
@@ -520,7 +529,7 @@ export function Activity({ g }: { g: GitHubData }) {
 export function Footer() {
   const H = 200;
   const cols = 96, rows = 7, cw = (W - 24) / cols, lh = 15;
-  const n = 16, dur = 3.2;
+  const n = 60, dur = 3;
   const fa = frameAnim(n, dur);
   const frames = Array.from({ length: n }, (_, f) => {
     const ph = (2 * Math.PI * f) / n;
