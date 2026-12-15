@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="190" viewBox="0 0 800 190" role="img" aria-label="Building something ambitious? Say hi."><title>Building something ambitious? Say hi.</title><style>
+  text { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+  .fade-up { opacity: 0; animation: fadeUp .7s cubic-bezier(.2,.7,.2,1) forwards; }
+  .fade { opacity: 0; animation: fade .8s ease forwards; }
+  .blink { animation: blink 1s steps(1) infinite; }
+  .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.2s ease-out infinite; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes pulse { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3.2); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+  }
+
+    .ring { transform-box: fill-box; transform-origin: center; animation: ring 2.4s ease-out infinite; }
+    @keyframes ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.25, 1.6); opacity: 0; } }
+  </style><rect x="1" y="1" width="798" height="188" rx="16" fill="#111111" stroke="#262626" stroke-width="2"></rect><text class="fade-up" x="400" y="50" font-size="20" fill="#9a9a9a" text-anchor="middle">building something ambitious?</text><g class="fade-up" style="animation-delay:0.3s"><rect class="ring" x="290" y="82" width="220" height="60" rx="30" fill="none" stroke="#e63946" stroke-width="2"></rect><rect x="290" y="82" width="220" height="60" rx="30" fill="#e63946"></rect><text x="400" y="120" font-size="22" font-weight="800" fill="#f5f5f5" text-anchor="middle">say hi ↗</text></g></svg>
