@@ -1,55 +1,47 @@
 /**
- * Renders the README's ASCII-art cards (ascii.tsx) to animated SVGs in ../assets.
- * GitHub can't run JS in a README, so the React happens here, at build time:
- * every frame is precomputed and played back with CSS keyframes.
+ * Renders the README's bento cards (bento.tsx) to animated SVGs in ../assets.
+ * GitHub can't run JS in a README, so React runs here at build time and the
+ * motion is plain CSS/SMIL baked into each SVG.
  *
- *   npm run build                       → all cards (github card needs GITHUB_TOKEN)
- *   PREVIEW_DIR=/tmp/x npm run build    → also writes a github card with fake data there
+ * In CI, GITHUB_TOKEN fetches live numbers and refreshes snapshot.json;
+ * locally the last snapshot is used, so the cards always show real data.
  */
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { About, Activity, Footer, Hero, Svg, W, C, WorkCard, works } from "./ascii";
-import { fetchGitHub, previewData } from "./github";
+import { BrainBoost, GitHubStats, Header, More, Musix, Namewire, OpenTrace, PerceptionFeatured, Tldr, TrustGraph, Website } from "./bento";
+import { fetchLive, loadSnapshot, saveSnapshot, type Live } from "./github";
 
-const out = join(dirname(fileURLToPath(import.meta.url)), "..", "assets");
+const here = dirname(fileURLToPath(import.meta.url));
+const out = join(here, "..", "assets");
+const snap = join(here, "snapshot.json");
 mkdirSync(out, { recursive: true });
 
-const files: Record<string, React.ReactElement> = {
-  "hero.svg": <Hero />,
-  "about.svg": <About />,
-  "work-trustgraph.svg": <WorkCard w={works.trustgraph} />,
-  "work-opentrace.svg": <WorkCard w={works.opentrace} />,
-  "work-perception.svg": <WorkCard w={works.perception} />,
-  "footer.svg": <Footer />,
-};
-
-// Activity card: real data in CI; fake data only into PREVIEW_DIR; never overwrite real data with fakes.
-const token = process.env.GITHUB_TOKEN;
-const previewDir = process.env.PREVIEW_DIR;
-if (token) {
+let live: Live = loadSnapshot(snap);
+if (process.env.GITHUB_TOKEN) {
   try {
-    files["github.svg"] = <Activity g={await fetchGitHub("rishicds", token)} />;
+    live = await fetchLive("rishicds", process.env.GITHUB_TOKEN);
+    saveSnapshot(snap, live);
   } catch (e) {
-    console.warn("! GitHub fetch failed, keeping the last github.svg:", (e as Error).message);
+    console.warn("! GitHub fetch failed, using snapshot.json:", (e as Error).message);
   }
 }
-if (previewDir) {
-  mkdirSync(previewDir, { recursive: true });
-  writeFileSync(join(previewDir, "github.svg"), renderToStaticMarkup(<Activity g={previewData()} />));
-  console.log("✓ github.svg (preview data) →", previewDir);
-}
-if (!files["github.svg"] && !existsSync(join(out, "github.svg"))) {
-  files["github.svg"] = (
-    <Svg h={110} title="GitHub activity syncing">
-      <rect x="1" y="1" width={W - 2} height="108" rx="14" fill={C.panel} stroke={C.line} strokeWidth="2" />
-      <text x="36" y="62" fontSize="17" fill={C.gray}><tspan fill={C.red}>$</tspan> syncing activity from github<tspan className="blink" fill={C.red}>_</tspan></text>
-    </Svg>
-  );
-}
 
+const files: Record<string, React.ReactElement> = {
+  "header.svg": <Header />,
+  "website.svg": <Website />,
+  "featured-namewire.svg": <Namewire live={live} />,
+  "featured-perception.svg": <PerceptionFeatured />,
+  "card-trustgraph.svg": <TrustGraph live={live} />,
+  "card-opentrace.svg": <OpenTrace live={live} />,
+  "card-brainboost.svg": <BrainBoost live={live} />,
+  "card-tldr.svg": <Tldr live={live} />,
+  "card-musix.svg": <Musix live={live} />,
+  "card-more.svg": <More live={live} />,
+  "github-stats.svg": <GitHubStats live={live} />,
+};
 for (const [name, el] of Object.entries(files)) {
   const svg = renderToStaticMarkup(el);
   writeFileSync(join(out, name), svg);

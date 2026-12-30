@@ -1,40 +1,35 @@
 /**
- * Self-hosted GitHub stats card: replaces the shared public stat services
- * (which rate-limit) with data pulled straight from the GitHub GraphQL API
- * inside this repo's own Action, using its GITHUB_TOKEN.
+ * Live GitHub numbers for the README cards, fetched from the GraphQL API inside
+ * this repo's own workflow (GITHUB_TOKEN). The last good result is kept in
+ * snapshot.json so local builds render real numbers too.
  */
-export type Day = { date: string; count: number };
-export type GitHubData = {
-  login: string;
-  days: Day[]; // last ~year, oldest first
-  total: number;
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
+export type Live = {
+  total: number;   // contributions, past year
+  current: number; // current streak (days)
+  longest: number; // best streak this year (days)
   repos: number;
   stars: number;
-  followers: number;
-  langs: { name: string; pct: number }[];
+  lastPush: string; // YYYY-MM-DD
+  repo: Record<string, { stars: number; forks: number }>;
+  weeks: number[][]; // heatmap: weeks × weekdays, level 0–4, -1 = no day
   updated: string;
 };
 
 const QUERY = `query($login: String!) {
   user(login: $login) {
-    followers { totalCount }
     contributionsCollection {
-      contributionCalendar {
-        totalContributions
-        weeks { contributionDays { date contributionCount } }
-      }
+      contributionCalendar { totalContributions weeks { contributionDays { contributionCount weekday } } }
     }
     repositories(ownerAffiliations: OWNER, isFork: false, first: 100, orderBy: {field: PUSHED_AT, direction: DESC}) {
       totalCount
-      nodes {
-        stargazerCount
-        languages(first: 8, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name } } }
-      }
+      nodes { name stargazerCount forkCount pushedAt }
     }
   }
 }`;
 
-export async function fetchGitHub(login: string, token: string): Promise<GitHubData> {
+export async function fetchLive(login: string, token: string): Promise<Live> {
   const res = await fetch("https://api.github.com/graphql", {
     method: "POST",
     headers: { Authorization: `bearer ${token}`, "Content-Type": "application/json", "User-Agent": "readme-gen" },
@@ -44,50 +39,42 @@ export async function fetchGitHub(login: string, token: string): Promise<GitHubD
   if (!res.ok || json.errors) throw new Error(`GitHub API: ${res.status} ${JSON.stringify(json.errors ?? json)}`);
   const u = json.data.user;
   const cal = u.contributionsCollection.contributionCalendar;
-  const days: Day[] = cal.weeks.flatMap((w: any) => w.contributionDays.map((d: any) => ({ date: d.date, count: d.contributionCount })));
-
-  const bytes = new Map<string, number>();
-  let stars = 0;
-  for (const r of u.repositories.nodes) {
-    stars += r.stargazerCount;
-    for (const e of r.languages.edges) bytes.set(e.node.name, (bytes.get(e.node.name) ?? 0) + e.size);
-  }
-  // Notebooks and markup skew byte counts; keep the languages people care about.
-  for (const skip of ["Jupyter Notebook", "HTML", "CSS", "SCSS"]) bytes.delete(skip);
-  const sum = [...bytes.values()].reduce((a, b) => a + b, 0) || 1;
-  const langs = [...bytes.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, b]) => ({ name, pct: (b / sum) * 100 }));
-
+  const counts: number[] = cal.weeks.flatMap((w: any) => w.contributionDays.map((d: any) => d.contributionCount));
+  const { current, longest } = streaks(counts);
+  const nz = counts.filter((c) => c > 0).sort((a, b) => a - b);
+  const q = (p: number) => nz[Math.floor(p * (nz.length - 1))] ?? 1;
+  const level = (c: number) => (c === 0 ? 0 : c <= q(0.25) ? 1 : c <= q(0.5) ? 2 : c <= q(0.8) ? 3 : 4);
+  const weeks: number[][] = cal.weeks.map((w: any) => {
+    const col = new Array(7).fill(-1);
+    for (const d of w.contributionDays) col[d.weekday] = level(d.contributionCount);
+    return col;
+  });
+  const nodes: any[] = u.repositories.nodes;
+  const repo: Live["repo"] = {};
+  for (const n of nodes) repo[n.name] = { stars: n.stargazerCount, forks: n.forkCount };
+  // the profile repo itself is pushed daily by this workflow, so it doesn't count as "my last push"
+  const last = nodes.find((n) => n.name !== login)?.pushedAt ?? nodes[0]?.pushedAt ?? "";
   return {
-    login, days, total: cal.totalContributions, repos: u.repositories.totalCount, stars,
-    followers: u.followers.totalCount, langs, updated: new Date().toISOString().slice(0, 10),
+    total: cal.totalContributions, current, longest, repos: u.repositories.totalCount,
+    stars: nodes.reduce((a, n) => a + n.stargazerCount, 0), lastPush: last.slice(0, 10), repo, weeks,
+    updated: new Date().toISOString().slice(0, 10),
   };
 }
 
-export function streaks(days: Day[]) {
+export function streaks(counts: number[]) {
   let longest = 0, run = 0;
-  for (const d of days) { run = d.count > 0 ? run + 1 : 0; longest = Math.max(longest, run); }
-  let i = days.length - 1;
-  if (i >= 0 && days[i].count === 0) i--; // today not over yet
+  for (const c of counts) { run = c > 0 ? run + 1 : 0; longest = Math.max(longest, run); }
+  let i = counts.length - 1;
+  if (i >= 0 && counts[i] === 0) i--; // today isn't over yet
   let current = 0;
-  for (; i >= 0 && days[i].count > 0; i--) current++;
+  for (; i >= 0 && counts[i] > 0; i--) current++;
   return { current, longest };
 }
 
-/** Deterministic fake data, only for local previews (never committed). */
-export function previewData(): GitHubData {
-  const days: Day[] = [];
-  const start = new Date("2025-12-14");
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  for (let i = 0; i < 371; i++) {
-    const dt = new Date(start.getTime() + i * 864e5);
-    const busy = Math.sin(i / 23) + rnd() * 1.6;
-    days.push({ date: dt.toISOString().slice(0, 10), count: busy > 1 ? Math.floor(rnd() * 14) + 1 : 0 });
-  }
-  return {
-    login: "rishicds", days, total: days.reduce((a, d) => a + d.count, 0), repos: 82, stars: 17, followers: 0,
-    langs: [{ name: "TypeScript", pct: 71 }, { name: "Python", pct: 12 }, { name: "Go", pct: 8 }, { name: "JavaScript", pct: 5 }, { name: "C++", pct: 4 }],
-    updated: "preview",
-  };
+export function loadSnapshot(path: string): Live {
+  if (!existsSync(path)) throw new Error(`missing ${path}`);
+  return JSON.parse(readFileSync(path, "utf8"));
 }
-
+export function saveSnapshot(path: string, live: Live) {
+  writeFileSync(path, JSON.stringify(live, null, 2) + "\n");
+}
