@@ -13,13 +13,14 @@ export type Live = {
   stars: number;
   lastPush: string; // YYYY-MM-DD
   repo: Record<string, { stars: number; forks: number }>;
+  weeks: number[][]; // heatmap: weeks × weekdays, level 0–4, -1 = no day
   updated: string;
 };
 
 const QUERY = `query($login: String!) {
   user(login: $login) {
     contributionsCollection {
-      contributionCalendar { totalContributions weeks { contributionDays { contributionCount } } }
+      contributionCalendar { totalContributions weeks { contributionDays { contributionCount weekday } } }
     }
     repositories(ownerAffiliations: OWNER, isFork: false, first: 100, orderBy: {field: PUSHED_AT, direction: DESC}) {
       totalCount
@@ -40,6 +41,14 @@ export async function fetchLive(login: string, token: string): Promise<Live> {
   const cal = u.contributionsCollection.contributionCalendar;
   const counts: number[] = cal.weeks.flatMap((w: any) => w.contributionDays.map((d: any) => d.contributionCount));
   const { current, longest } = streaks(counts);
+  const nz = counts.filter((c) => c > 0).sort((a, b) => a - b);
+  const q = (p: number) => nz[Math.floor(p * (nz.length - 1))] ?? 1;
+  const level = (c: number) => (c === 0 ? 0 : c <= q(0.25) ? 1 : c <= q(0.5) ? 2 : c <= q(0.8) ? 3 : 4);
+  const weeks: number[][] = cal.weeks.map((w: any) => {
+    const col = new Array(7).fill(-1);
+    for (const d of w.contributionDays) col[d.weekday] = level(d.contributionCount);
+    return col;
+  });
   const nodes: any[] = u.repositories.nodes;
   const repo: Live["repo"] = {};
   for (const n of nodes) repo[n.name] = { stars: n.stargazerCount, forks: n.forkCount };
@@ -47,7 +56,7 @@ export async function fetchLive(login: string, token: string): Promise<Live> {
   const last = nodes.find((n) => n.name !== login)?.pushedAt ?? nodes[0]?.pushedAt ?? "";
   return {
     total: cal.totalContributions, current, longest, repos: u.repositories.totalCount,
-    stars: nodes.reduce((a, n) => a + n.stargazerCount, 0), lastPush: last.slice(0, 10), repo,
+    stars: nodes.reduce((a, n) => a + n.stargazerCount, 0), lastPush: last.slice(0, 10), repo, weeks,
     updated: new Date().toISOString().slice(0, 10),
   };
 }

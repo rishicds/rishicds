@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BrainBoost, Featured, Header, Musix, OpenTrace, Perception, Stats, Tldr, Website } from "./bento";
+import { BrainBoost, GitHubStats, Header, More, Musix, Namewire, OpenTrace, PerceptionFeatured, Tldr, TrustGraph, Website } from "./bento";
 import { fetchLive, loadSnapshot, saveSnapshot, type Live } from "./github";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -32,13 +32,15 @@ if (process.env.GITHUB_TOKEN) {
 const files: Record<string, React.ReactElement> = {
   "header.svg": <Header />,
   "website.svg": <Website />,
-  "featured-trustgraph.svg": <Featured live={live} />,
+  "featured-namewire.svg": <Namewire live={live} />,
+  "featured-perception.svg": <PerceptionFeatured />,
+  "card-trustgraph.svg": <TrustGraph live={live} />,
   "card-opentrace.svg": <OpenTrace live={live} />,
-  "card-perception.svg": <Perception />,
   "card-brainboost.svg": <BrainBoost live={live} />,
-  "card-stats.svg": <Stats live={live} />,
   "card-tldr.svg": <Tldr live={live} />,
   "card-musix.svg": <Musix live={live} />,
+  "card-more.svg": <More live={live} />,
+  "github-stats.svg": <GitHubStats live={live} />,
 };
 for (const [name, el] of Object.entries(files)) {
   const svg = renderToStaticMarkup(el);

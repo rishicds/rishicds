@@ -142,61 +142,6 @@ function Badge({ x, y, label, fill = C.red }: { x: number; y: number; label: str
   );
 }
 
-// ─── featured: trustgraph ────────────────────────────────────────────────
-export function Featured({ live }: { live: Live }) {
-  const W = 800, H = 420;
-  const r = live.repo["trust-graph"] ?? { stars: 0, forks: 0 };
-  const pitch = wrap("Resumes are self-reported. TrustGraph isn't: it pulls real evidence from GitHub, Stack Overflow, Devpost and Devfolio into one verified profile with a transparent trust score.", 400, 21, 5);
-  const chips: [string, string, string][] = [["Go", "#fde2e4", C.deep], ["TypeScript", "#ececec", "#333"], ["Next.js", "#ececec", "#333"], ["MongoDB", "#fde2e4", C.deep]];
-  const css = `
-    .float { animation: float 5s ease-in-out infinite; }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-    .shine { animation: shine 3.5s ease-in-out infinite 1s; }
-    @keyframes shine { 0% { transform: translateX(-80px); } 40%, 100% { transform: translateX(260px); } }
-  `;
-  return (
-    <Svg w={W} h={H} css={css} title="TrustGraph: verified developer profiles with a transparent trust score">
-      <defs>
-        <clipPath id="fi"><rect x="14" y="14" width={W - 28} height="300" rx="16" /></clipPath>
-        <clipPath id="btn"><rect x="548" y="208" width="184" height="40" rx="9" /></clipPath>
-        <linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ef4a57" /><stop offset="1" stopColor={C.deep} /></linearGradient>
-        <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".35" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
-      </defs>
-      <rect x="1" y="1" width={W - 2} height={H - 2} rx="22" fill={C.panel} stroke={C.line} strokeWidth="2" />
-      <g clipPath="url(#fi)">
-        <rect x="14" y="14" width={W - 28} height="300" fill="url(#fg)" />
-        <rect x="70" y="58" width="660" height="290" rx="16" fill="#f8d9dc" transform="rotate(-2.2 400 200)" />
-        <g className="float">
-          <rect x="56" y="50" width="688" height="300" rx="16" fill="#ffffff" />
-          {pitch.map((l, i) => (
-            <text key={i} className="up" style={d(0.1 + i * 0.08)} x="88" y={104 + i * 32} fontSize="21" fontWeight="600" fill={C.ink}>{l}</text>
-          ))}
-          <text x="548" y="92" fontSize="12" fill="#8a8a8a">Built with</text>
-          {chips.map(([t, bg, fg], i) => {
-            const x = 548 + (i % 2) * 94, y = 104 + Math.floor(i / 2) * 38;
-            return (
-              <g key={t} className="up" style={d(0.4 + i * 0.1)}>
-                <rect x={x} y={y} width="88" height="30" rx="7" fill={bg} />
-                <text x={x + 44} y={y + 20} fontSize="12.5" fontWeight="700" fill={fg} textAnchor="middle">{t}</text>
-              </g>
-            );
-          })}
-          <rect x="548" y="208" width="184" height="40" rx="9" fill={C.ink} />
-          <g clipPath="url(#btn)"><rect className="shine" x="548" y="208" width="70" height="40" fill="url(#sh)" /></g>
-          <text x="640" y="233" fontSize="14" fontWeight="700" fill={C.white} textAnchor="middle">Visit website</text>
-          <text x="548" y="276" fontSize="12.5" fill="#8a8a8a">
-            {r.stars > 0 ? <><tspan fill={C.red}>★</tspan> {r.stars} stars</> : <><tspan fill={C.red}>●</tspan> live on vercel</>}
-          </text>
-        </g>
-      </g>
-      <Badge x={30} y={338} label="Go" />
-      <text x="68" y="358" fontSize="22" fontWeight="800" fill={C.white}>trustgraph</text>
-      <text x={W - 32} y="358" fontSize="14" fontWeight="700" fill={C.white} textAnchor="end">⊕ Visit website</text>
-      <text x="30" y="392" fontSize="15" fill={C.gray}>Proof, not promises: a verified developer profile with a transparent trust score.</text>
-    </Svg>
-  );
-}
-
 // ─── grid cards ──────────────────────────────────────────────────────────
 const GW = 400, GH = 430, IX = 12, IY = 12, IW = GW - 24, IH = 236;
 
@@ -262,28 +207,6 @@ export function OpenTrace({ live }: { live: Live }) {
   );
 }
 
-/** Perception: big headline over a breathing waveform. */
-export function Perception() {
-  const bars = 40;
-  const css = `
-    .bar { transform-box: fill-box; transform-origin: center; animation: eq 1.4s ease-in-out infinite; }
-    @keyframes eq { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
-  `;
-  return (
-    <GridCard title="perception" badge="AI" badgeFill={C.maroon} desc="Agentic scrapers turn internet noise into live brand sentiment."
-      footer="" css={css} alt="Perception: what the internet feels about you, as live sentiment">
-      <rect x={IX} y={IY} width={IW} height={IH} fill={C.maroon} />
-      <text x="36" y="66" fontSize="25" fontWeight="800" fill={C.cream}>What the internet</text>
-      <text x="36" y="98" fontSize="25" fontWeight="800" fill="#ff8a94">feels <tspan fill={C.cream}>about you.</tspan></text>
-      <text x="36" y="126" fontSize="15" fill="#d99aa1">Live sentiment, every brand…</text>
-      {Array.from({ length: bars }, (_, i) => {
-        const h = 16 + 58 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21));
-        return <rect key={i} className="bar" style={d(-(i % 9) * 0.16)} x={36 + i * 8.2} y={196 - h / 2} width="4" height={h.toFixed(1)} rx="2" fill={i % 7 === 3 ? "#ff8a94" : C.cream} />;
-      })}
-    </GridCard>
-  );
-}
-
 /** BrainBoost: pixel-font title + a clone bar. */
 const PIX: Record<string, string[]> = {
   B: ["████ ", "█   █", "████ ", "█   █", "████ "], R: ["████ ", "█   █", "████ ", "█  █ ", "█   █"],
@@ -323,29 +246,6 @@ export function BrainBoost({ live }: { live: Live }) {
       <text x="50" y="218" fontSize="12" fill={C.gray} className="mono">gh repo clone rishicds/BrainBoo…<tspan className="blink" fill={C.white}>▍</tspan></text>
       <rect x="296" y="200" width="62" height="26" rx="6" fill={C.white} />
       <text x="327" y="218" fontSize="12.5" fontWeight="800" fill={C.ink} textAnchor="middle">Clone</text>
-    </GridCard>
-  );
-}
-
-/** GitHub stats as white pills on a light block, from live data. */
-export function Stats({ live }: { live: Live }) {
-  const pills: [string, string, string][] = [
-    ["★", `${fmt(live.total)} contributions`, "in the last year"],
-    ["▲", `${live.longest}-day best streak`, live.current > 0 ? `${live.current} days and counting` : "this year"],
-    ["↑", `Last push ${fmtDate(live.lastPush)}`, `${fmt(live.repos)} repositories`],
-  ];
-  return (
-    <GridCard title="rishicds" badge="GH" badgeFill="#3a3a3a" desc={`My GitHub in numbers, synced daily by a workflow I wrote. Updated ${fmtDate(live.updated)}.`}
-      footer={live.stars > 0 ? String(live.stars) : ""} alt={`GitHub: ${fmt(live.total)} contributions in the last year, ${live.longest}-day best streak`}>
-      <rect x={IX} y={IY} width={IW} height={IH} fill="#d9d6cf" />
-      {pills.map(([icon, big, small], i) => (
-        <g key={i} className="up" style={d(0.15 + i * 0.15)}>
-          <rect x="40" y={34 + i * 66} width="320" height="54" rx="12" fill="#ffffff" />
-          <text x="66" y={68 + i * 66} fontSize="18" fill={i === 0 ? "#d4a017" : C.red} textAnchor="middle">{icon}</text>
-          <text x="88" y={58 + i * 66} fontSize="16" fontWeight="800" fill={C.ink}>{big}</text>
-          <text x="88" y={77 + i * 66} fontSize="12" fill="#777">{small}</text>
-        </g>
-      ))}
     </GridCard>
   );
 }
@@ -396,5 +296,259 @@ export function Musix({ live }: { live: Live }) {
         <rect key={i} className="eq" style={d(-((i * 0.37) % 1))} x={262 + i * 12} y={70} width="7" height="130" rx="3.5" fill={i % 3 === 1 ? C.red : "#3a3a3a"} />
       ))}
     </GridCard>
+  );
+}
+
+// ─── featured cards ──────────────────────────────────────────────────────
+const FW = 800, FH = 420;
+function FeaturedShell({ id, title, badge, badgeFill, cta, desc, alt, css = "", children }: {
+  id: string; title: string; badge: string; badgeFill?: string; cta: string; desc: string; alt: string; css?: string; children: React.ReactNode;
+}) {
+  const shared = `
+    .float { animation: float 5s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .shine { animation: shine 3.5s ease-in-out infinite 1s; }
+    @keyframes shine { 0% { transform: translateX(-80px); } 40%, 100% { transform: translateX(300px); } }
+  `;
+  return (
+    <Svg w={FW} h={FH} css={shared + css} title={alt}>
+      <defs>
+        <clipPath id={`fi${id}`}><rect x="14" y="14" width={FW - 28} height="300" rx="16" /></clipPath>
+        <linearGradient id={`sh${id}`} x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".35" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+      </defs>
+      <rect x="1" y="1" width={FW - 2} height={FH - 2} rx="22" fill={C.panel} stroke={C.line} strokeWidth="2" />
+      <g clipPath={`url(#fi${id})`}>{children}</g>
+      <Badge x={30} y={338} label={badge} fill={badgeFill} />
+      <text x="68" y="358" fontSize="22" fontWeight="800" fill={C.white}>{title}</text>
+      <text x={FW - 32} y="358" fontSize="14" fontWeight="700" fill={C.white} textAnchor="end">{cta}</text>
+      <text x="30" y="392" fontSize="15" fill={C.gray}>{desc}</text>
+    </Svg>
+  );
+}
+/** Black button with a light sweep; x/y/w are its box. */
+function Button({ id, x, y, w, label }: { id: string; x: number; y: number; w: number; label: string }) {
+  return (
+    <g>
+      <defs><clipPath id={`b${id}`}><rect x={x} y={y} width={w} height="40" rx="9" /></clipPath></defs>
+      <rect x={x} y={y} width={w} height="40" rx="9" fill={C.ink} />
+      <g clipPath={`url(#b${id})`}><rect className="shine" x={x} y={y} width="70" height="40" fill={`url(#sh${id})`} /></g>
+      <text x={x + w / 2} y={y + 25} fontSize="14" fontWeight="700" fill={C.white} textAnchor="middle">{label}</text>
+    </g>
+  );
+}
+function Chips({ x, y, items }: { x: number; y: number; items: string[] }) {
+  return (
+    <g>
+      <text x={x} y={y} fontSize="12" fill="#8a8a8a">Built with</text>
+      {items.map((t, i) => {
+        const cx = x + (i % 2) * 104, cy = y + 12 + Math.floor(i / 2) * 36;
+        return (
+          <g key={t} className="up" style={d(0.4 + i * 0.1)}>
+            <rect x={cx} y={cy} width="98" height="28" rx="7" fill={i % 3 === 0 ? "#fde2e4" : "#ececec"} />
+            <text x={cx + 49} y={cy + 19} fontSize="12.5" fontWeight="700" fill={i % 3 === 0 ? C.deep : "#333"} textAnchor="middle">{t}</text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** Namewire: its real CLI run plays out in a terminal, next to a floating info card. */
+export function Namewire({ live }: { live: Live }) {
+  const stars = live.repo["namewire"]?.stars ?? 0;
+  const lines: [string, string][] = [
+    ["$ npx namewire connect", C.white],
+    ["◇  Where does this site run?     Vercel", C.light],
+    ["◇  Which domain should point at it?", C.light],
+    ["   namewire.rishipaul.com", C.white],
+    ["◇  Where is your domain managed? Cloudflare", C.light],
+    ["◇  Plan: point it at your Vercel site", "#ff8a94"],
+    ["   + CNAME → …vercel-dns-017.com", C.gray],
+    ["◇  Apply this plan?  Yes", C.light],
+    ["✓  Live over HTTPS", "#7ee2a8"],
+  ];
+  const cycle = 9, step = 0.55;
+  const css = lines.map((_, i) => {
+    const a = ((0.4 + i * step) / cycle) * 100;
+    return `.nl${i} { animation: nl${i} ${cycle}s linear infinite; } @keyframes nl${i} { 0%, ${a.toFixed(1)}% { opacity: 0; } ${(a + 1.5).toFixed(1)}%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }`;
+  }).join("\n");
+  return (
+    <FeaturedShell id="nw" title="namewire" badge="TS" cta="⊕ Visit website" alt="namewire: point any domain at any site, via CLI, MCP server or web app"
+      desc="Point any domain at any site. See the plan, say yes, you're live. CLI, MCP server and web app." css={css}>
+      <defs><pattern id="nwg" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#e2ddd2" /></pattern></defs>
+      <rect x="14" y="14" width={FW - 28} height="300" fill={C.cream} />
+      <rect x="14" y="14" width={FW - 28} height="300" fill="url(#nwg)" />
+      <rect x="38" y="40" width="476" height="262" rx="12" fill="#121212" />
+      <circle cx="56" cy="58" r="4.5" fill="#3a3a3a" /><circle cx="72" cy="58" r="4.5" fill="#3a3a3a" /><circle cx="88" cy="58" r="4.5" fill={C.red} />
+      <text x="276" y="62" fontSize="11.5" fill={C.dim} textAnchor="middle" className="mono">~/my-site — namewire</text>
+      {lines.map(([t, fill], i) => (
+        <text key={i} className={`mono nl${i}`} x="56" y={92 + i * 23} fontSize="13" fill={fill} xmlSpace="preserve">{t}</text>
+      ))}
+      <rect x="532" y="56" width="236" height="300" rx="14" fill="#e3ddd0" transform="rotate(3 650 200)" />
+      <g className="float">
+        <rect x="528" y="48" width="236" height="300" rx="14" fill="#ffffff" />
+        <Chips x={548} y={82} items={["TypeScript", "MCP server", "CLI", "Next.js"]} />
+        <Button id="nw" x={548} y={180} w={200} label="Visit website" />
+        <text x="548" y="246" fontSize="12.5" fill="#8a8a8a"><tspan fill="#d4a017">★</tspan> {stars} stars on GitHub</text>
+        <text x="548" y="272" fontSize="12" fill="#8a8a8a" className="mono">npx namewire connect</text>
+      </g>
+    </FeaturedShell>
+  );
+}
+
+/** Perception: a sentiment dashboard with a line chart drawing itself and Genie answering. */
+export function PerceptionFeatured() {
+  const brand = "M88 250 C 130 236, 160 210, 200 218 S 270 170, 310 182 S 380 140, 420 150";
+  const comp = "M88 232 C 130 240, 170 236, 210 232 S 280 222, 320 214 S 390 208, 420 214";
+  const css = `
+    .draw { stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw 7s ease-in-out infinite; }
+    @keyframes draw { 0% { stroke-dashoffset: 420; } 35%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+    .typing { animation: typing 7s steps(1) infinite; }
+    @keyframes typing { 0%, 30% { opacity: 1; } 31%, 100% { opacity: 0; } }
+    .reply { opacity: 0; animation: reply 7s ease infinite; }
+    @keyframes reply { 0%, 30% { opacity: 0; transform: translateY(6px); } 36%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+    .dot { animation: blink 1s steps(1) infinite; }
+  `;
+  return (
+    <FeaturedShell id="pc" title="perception" badge="AI" badgeFill={C.maroon} cta="⊕ Read case study" alt="Perception: live brand sentiment from agentic scrapers, with Genie, an AI analyst"
+      desc="Agentic scrapers turn social, forum and review chatter into live sentiment. Genie explains it." css={css}>
+      <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8a1020" /><stop offset="1" stopColor="#4a0812" /></linearGradient></defs>
+      <rect x="14" y="14" width={FW - 28} height="300" fill="url(#pg)" />
+      <rect x="70" y="58" width="660" height="290" rx="16" fill="#f3c9ce" transform="rotate(-2.2 400 200)" />
+      <g className="float">
+        <rect x="56" y="50" width="688" height="300" rx="16" fill="#ffffff" />
+        <text x="88" y="98" fontSize="22" fontWeight="800" fill={C.ink}>What the internet</text>
+        <text x="88" y="126" fontSize="22" fontWeight="800" fill={C.deep}>feels about you.</text>
+        {[160, 195, 230, 265].map((y) => <line key={y} x1="88" y1={y} x2="420" y2={y} stroke="#eeeeee" />)}
+        <path className="draw" d={comp} fill="none" stroke="#b5b5b5" strokeWidth="2.5" strokeLinecap="round" />
+        <path className="draw" d={brand} fill="none" stroke={C.red} strokeWidth="3" strokeLinecap="round" />
+        <circle cx="88" cy="292" r="4" fill={C.red} /><text x="98" y="296" fontSize="11.5" fill="#666">your brand</text>
+        <circle cx="180" cy="292" r="4" fill="#b5b5b5" /><text x="190" y="296" fontSize="11.5" fill="#666">competitors</text>
+
+        <text x="470" y="92" fontSize="12" fill="#8a8a8a">Ask Genie</text>
+        <rect x="470" y="102" width="246" height="38" rx="10" fill="#efefef" />
+        <text x="484" y="126" fontSize="13" fill="#333">Who's gaining on us this week?</text>
+        <g className="typing">
+          <rect x="470" y="150" width="64" height="30" rx="10" fill="#fde2e4" />
+          {[490, 502, 514].map((x, i) => <circle key={x} className="dot" style={d(i * 0.2)} cx={x} cy="165" r="3" fill={C.deep} />)}
+        </g>
+        <g className="reply">
+          <rect x="470" y="150" width="246" height="52" rx="10" fill="#fde2e4" />
+          <text x="484" y="172" fontSize="13" fill={C.deep} fontWeight="600">Here's the breakdown,</text>
+          <text x="484" y="191" fontSize="13" fill={C.deep} fontWeight="600">with sources and quotes →</text>
+        </g>
+        <Button id="pc" x={470} y={222} w={246} label="Read case study" />
+      </g>
+    </FeaturedShell>
+  );
+}
+
+// ─── more grid cards ─────────────────────────────────────────────────────
+/** TrustGraph: a verified profile whose trust ring fills as sources check in. */
+export function TrustGraph({ live }: { live: Live }) {
+  const circ = 2 * Math.PI * 34;
+  const css = `
+    .ring { stroke-dasharray: ${circ.toFixed(1)}; stroke-dashoffset: ${circ.toFixed(1)}; animation: ring 6s ease-in-out infinite; }
+    @keyframes ring { 0%, 10% { stroke-dashoffset: ${circ.toFixed(1)}; } 55%, 90% { stroke-dashoffset: ${(circ * 0.13).toFixed(1)}; } 100% { stroke-dashoffset: ${circ.toFixed(1)}; } }
+    .src { opacity: 0; animation: src 6s ease infinite; }
+    @keyframes src { 0% { opacity: 0; transform: translateX(-6px); } 12%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  `;
+  const sources = ["GitHub", "Stack Overflow", "Devpost", "Devfolio"];
+  return (
+    <GridCard title="trustgraph" badge="Go" desc="Proof, not promises: real evidence from four platforms, one trust score."
+      footer={starFooter(live, "trust-graph")} css={css} alt="TrustGraph: verified developer profiles with a trust score">
+      <rect x={IX} y={IY} width={IW} height={IH} fill={C.red} />
+      <rect x="40" y="40" width="320" height="182" rx="14" fill="#ffffff" />
+      <circle cx="104" cy="104" r="34" fill="none" stroke="#f1f1f1" strokeWidth="8" />
+      <circle className="ring" cx="104" cy="104" r="34" fill="none" stroke={C.red} strokeWidth="8" strokeLinecap="round" transform="rotate(-90 104 104)" />
+      <text x="104" y="110" fontSize="13" fontWeight="800" fill={C.ink} textAnchor="middle">trust</text>
+      <text x="104" y="168" fontSize="12" fill="#888" textAnchor="middle">verified profile</text>
+      {sources.map((t, i) => (
+        <g key={t} className="src" style={d(0.5 + i * 0.5)}>
+          <rect x="166" y={62 + i * 36} width="170" height="28" rx="8" fill="#f6f6f6" />
+          <text x="180" y={81 + i * 36} fontSize="13" fill="#333">{t}</text>
+          <text x="322" y={81 + i * 36} fontSize="14" fontWeight="800" fill="#1f9d55" textAnchor="end">✓</text>
+        </g>
+      ))}
+    </GridCard>
+  );
+}
+
+/** A scrolling `ls` of the rest of the repos. */
+export function More({ live }: { live: Live }) {
+  const names = ["beacon/", "converse/", "garage64/", "praxis-connect/", "all-for-one-scraper/", "syncora/", "weave-ai/", "aptos-donation/", "fashionstyler/", "eauction/", "orinai/", "logiclens/"];
+  const lh = 24, span = names.length * lh;
+  const css = `.scroll { animation: scroll 14s linear infinite; } @keyframes scroll { to { transform: translateY(-${span}px); } }`;
+  return (
+    <GridCard title="more on github" badge="↗" badgeFill="#3a3a3a" desc={`${fmt(live.repos)} repositories: experiments, hackathon builds and half-finished ideas.`}
+      footer={live.stars > 0 ? String(live.stars) : ""} css={css} alt={`${live.repos} repositories on GitHub`}>
+      <rect x={IX} y={IY} width={IW} height={IH} fill="#0b0b0b" />
+      <defs><clipPath id="ls"><rect x="12" y="62" width="376" height="186" /></clipPath></defs>
+      <text x="36" y="48" fontSize="13" fill={C.dim} className="mono"><tspan fill={C.red}>$</tspan> ls ~/rishicds</text>
+      <g clipPath="url(#ls)">
+        <g className="scroll">
+          {[...names, ...names].map((n, i) => (
+            <text key={i} x="36" y={84 + i * lh} fontSize="14" fill={i % names.length === 0 ? C.white : C.gray} className="mono">{n}</text>
+          ))}
+        </g>
+      </g>
+      <rect x="12" y="62" width="376" height="30" fill="url(#lsTop)" />
+      <defs>
+        <linearGradient id="lsTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b0b0b" /><stop offset="1" stopColor="#0b0b0b" stopOpacity="0" /></linearGradient>
+        <linearGradient id="lsBot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b0b0b" stopOpacity="0" /><stop offset="1" stopColor="#0b0b0b" /></linearGradient>
+      </defs>
+      <rect x="12" y="208" width="376" height="40" fill="url(#lsBot)" />
+    </GridCard>
+  );
+}
+
+// ─── GitHub stats, full width ────────────────────────────────────────────
+export function GitHubStats({ live }: { live: Live }) {
+  const W = 800, H = 350;
+  const pills: [string, string][] = [
+    [fmt(live.total), "contributions, past year"],
+    [`${live.longest}d`, "best streak"],
+    [`${live.current}d`, "current streak"],
+    [fmt(live.stars), "stars across repos"],
+  ];
+  const pw = (W - 48 - 3 * 12) / 4;
+  const weeks = live.weeks ?? [];
+  const pitch = (W - 48) / Math.max(weeks.length, 1), cell = pitch - 3;
+  const HEAT = ["#1f1f1f", "#4a0c14", "#8a1020", "#c81d2e", "#ff4d5e"];
+  const gy = 200;
+  let lastW = weeks.length - 1, lastR = 6;
+  while (lastR >= 0 && weeks[lastW]?.[lastR] === -1) lastR--;
+  const css = `
+    .col { opacity: 0; animation: up .4s ease forwards; }
+    .today { transform-box: fill-box; transform-origin: center; animation: today 1.6s ease-in-out infinite; }
+    @keyframes today { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+  `;
+  return (
+    <Svg w={W} h={H} css={css} title={`GitHub: ${fmt(live.total)} contributions in the past year, ${live.longest}-day best streak, ${live.stars} stars`}>
+      <rect x="1" y="1" width={W - 2} height={H - 2} rx="22" fill={C.panel} stroke={C.line} strokeWidth="2" />
+      <Badge x={24} y={26} label="GH" fill="#3a3a3a" />
+      <text x="62" y="46" fontSize="22" fontWeight="800" fill={C.white}>GitHub</text>
+      <text x={W - 24} y="46" fontSize="13" fill={C.dim} textAnchor="end">synced daily · {fmtDate(live.updated)}</text>
+      <rect x="12" y="70" width={W - 24} height="104" rx="14" fill="#d9d6cf" />
+      {pills.map(([big, small], i) => (
+        <g key={i} className="up" style={d(0.1 + i * 0.12)}>
+          <rect x={24 + i * (pw + 12)} y="84" width={pw} height="76" rx="12" fill="#ffffff" />
+          <text x={42 + i * (pw + 12)} y="122" fontSize="26" fontWeight="800" fill={i === 0 ? C.deep : C.ink}>{big}</text>
+          <text x={42 + i * (pw + 12)} y="144" fontSize="12.5" fill="#777">{small}</text>
+        </g>
+      ))}
+      {weeks.map((col, c) => (
+        <g key={c} className="col" style={d(0.5 + c * 0.02)}>
+          {col.map((lv, r) => (lv < 0 ? null : (
+            <rect key={r} className={c === lastW && r === lastR ? "today" : undefined} x={(24 + c * pitch).toFixed(1)} y={(gy + r * pitch).toFixed(1)}
+              width={cell.toFixed(1)} height={cell.toFixed(1)} rx="2.5" fill={HEAT[lv]} />
+          )))}
+        </g>
+      ))}
+      <text x="24" y={H - 22} fontSize="13" fill={C.gray}>{fmt(live.repos)} repositories · last push {fmtDate(live.lastPush)}</text>
+      <text x={W - 24 - 5 * 16 - 40} y={H - 22} fontSize="12" fill={C.dim} textAnchor="end">less</text>
+      {HEAT.map((f, i) => <rect key={i} x={W - 24 - 5 * 16 - 32 + i * 16} y={H - 33} width="12" height="12" rx="2.5" fill={f} />)}
+      <text x={W - 24} y={H - 22} fontSize="12" fill={C.dim} textAnchor="end">more</text>
+    </Svg>
   );
 }

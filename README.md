@@ -17,20 +17,26 @@
 
 ## Projects
 
-<a href="https://trustgraph-seven.vercel.app/"><img src="./assets/featured-trustgraph.svg" width="100%" alt="TrustGraph: verified developer profiles with a transparent trust score" /></a>
+<a href="https://namewire.rishipaul.com"><img src="./assets/featured-namewire.svg" width="100%" alt="namewire: point any domain at any site, via CLI, MCP server or web app" /></a>
+
+<a href="https://rishipaul.com"><img src="./assets/featured-perception.svg" width="100%" alt="Perception: live brand sentiment with Genie, an AI analyst" /></a>
 
 <p>
-  <a href="https://github.com/rishicds/open-trace"><img src="./assets/card-opentrace.svg" width="49%" alt="Open Trace" /></a>
-  <a href="https://rishipaul.com"><img src="./assets/card-perception.svg" width="49%" alt="Perception" /></a>
+  <a href="https://trustgraph-seven.vercel.app/"><img src="./assets/card-trustgraph.svg" width="49%" alt="TrustGraph" /></a>
+  <a href="https://open-trace-kappa.vercel.app"><img src="./assets/card-opentrace.svg" width="49%" alt="Open Trace" /></a>
 </p>
 <p>
   <a href="https://github.com/rishicds/BrainBoost_AITutor"><img src="./assets/card-brainboost.svg" width="49%" alt="BrainBoost" /></a>
-  <a href="https://github.com/rishicds"><img src="./assets/card-stats.svg" width="49%" alt="GitHub stats" /></a>
+  <a href="https://github.com/rishicds/TLDR"><img src="./assets/card-tldr.svg" width="49%" alt="TL;DR" /></a>
 </p>
 <p>
-  <a href="https://github.com/rishicds/TLDR"><img src="./assets/card-tldr.svg" width="49%" alt="TL;DR" /></a>
   <a href="https://github.com/rishicds/webify_music"><img src="./assets/card-musix.svg" width="49%" alt="MUSIX" /></a>
+  <a href="https://github.com/rishicds?tab=repositories"><img src="./assets/card-more.svg" width="49%" alt="More repositories on GitHub" /></a>
 </p>
+
+## GitHub
+
+<a href="https://github.com/rishicds"><img src="./assets/github-stats.svg" width="100%" alt="GitHub contributions, streaks and stars, synced daily" /></a>
 
 <details>
 <summary><b>cv.txt</b> <sub>(for the recruiters 👋)</sub></summary>
