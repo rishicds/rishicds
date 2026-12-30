@@ -1,46 +1,39 @@
 <!--
-  Every card below is ASCII art computed in Node, rendered with React to SVG,
-  and animated with CSS keyframes (see readme-gen/). Edit, push, and the
-  "Render README cards" workflow re-bakes assets/*.svg.
+  The cards below are React components (readme-gen/bento.tsx) rendered to
+  animated SVGs. Stars and stats are refreshed daily by the
+  "Render README cards" workflow.
 -->
 
-<a href="https://rishipaul.com"><img src="./assets/hero.svg" width="100%" alt="RISHI PAUL, creative developer: ai × web × things that move" /></a>
+<a href="https://rishipaul.com"><img src="./assets/header.svg" width="100%" alt="Rishi Paul, creative developer, AI × full-stack" /></a>
+
+<a href="https://rishipaul.com"><img src="./assets/website.svg" width="100%" alt="rishipaul.com: visit my website" /></a>
 
 <p align="center">
-  <code><a href="https://rishipaul.com">website</a></code>&nbsp;
-  <code><a href="https://www.linkedin.com/in/rishicds/">linkedin</a></code>&nbsp;
-  <code><a href="mailto:rishipaulstudy@gmail.com">email</a></code>&nbsp;
-  <code><a href="https://unsplash.com/@parthanux">unsplash</a></code>&nbsp;
-  <code>discord: goodbai.</code>
+  <a href="https://www.linkedin.com/in/rishicds/">LinkedIn</a> ·
+  <a href="mailto:rishipaulstudy@gmail.com">Email</a> ·
+  <a href="https://unsplash.com/@parthanux">Unsplash</a> ·
+  Discord <code>goodbai.</code>
 </p>
 
-<img src="./assets/about.svg" width="100%" alt="A spinning ASCII torus knot. About: i build things that feel alive. Agents that think, interfaces that move, apps that answer back." />
+## Projects
 
-### `~/works`
+<a href="https://trustgraph-seven.vercel.app/"><img src="./assets/featured-trustgraph.svg" width="100%" alt="TrustGraph: verified developer profiles with a transparent trust score" /></a>
 
-<a href="https://trustgraph-seven.vercel.app/"><img src="./assets/work-trustgraph.svg" width="100%" alt="01 trustgraph: proof, not promises" /></a>
-<a href="https://open-trace-kappa.vercel.app"><img src="./assets/work-opentrace.svg" width="100%" alt="02 open trace: watch the cursor, learn the human" /></a>
-<a href="https://rishipaul.com"><img src="./assets/work-perception.svg" width="100%" alt="03 perception: what the internet feels about you" /></a>
-
-<p align="right"><sub>source → <a href="https://github.com/rishicds/trust-graph">trustgraph</a> · <a href="https://github.com/rishicds/open-trace">open trace</a></sub></p>
-
-<details>
-<summary><code>ls ~/works/experiments</code></summary>
-<br/>
-
-- **brainboost**: an ai tutor that won the ACM Kolkata contest and got a Govt. of India copyright · [live](https://aitutor-gilt.vercel.app) · [code](https://github.com/rishicds/BrainBoost_AITutor)
-- **tl;dr**: read less, tl;dr more · [live](https://tldr-nice.vercel.app) · [code](https://github.com/rishicds/TLDR)
-- **musix**: music that picks you back, powered by CopilotKit · [live](https://musix-topaz.vercel.app) · [code](https://github.com/rishicds/webify_music)
-- **beacon** · [live](https://beacon-secure.vercel.app/) · [code](https://github.com/rishicds/beacon)
-
-</details>
-
-### `~/activity`
-
-<a href="https://github.com/rishicds?tab=repositories"><img src="./assets/github.svg" width="100%" alt="GitHub contributions drawn as an ASCII heatmap, with top languages" /></a>
+<p>
+  <a href="https://github.com/rishicds/open-trace"><img src="./assets/card-opentrace.svg" width="49%" alt="Open Trace" /></a>
+  <a href="https://rishipaul.com"><img src="./assets/card-perception.svg" width="49%" alt="Perception" /></a>
+</p>
+<p>
+  <a href="https://github.com/rishicds/BrainBoost_AITutor"><img src="./assets/card-brainboost.svg" width="49%" alt="BrainBoost" /></a>
+  <a href="https://github.com/rishicds"><img src="./assets/card-stats.svg" width="49%" alt="GitHub stats" /></a>
+</p>
+<p>
+  <a href="https://github.com/rishicds/TLDR"><img src="./assets/card-tldr.svg" width="49%" alt="TL;DR" /></a>
+  <a href="https://github.com/rishicds/webify_music"><img src="./assets/card-musix.svg" width="49%" alt="MUSIX" /></a>
+</p>
 
 <details>
-<summary><code>cat cv.txt</code> <sub>(for the recruiters 👋)</sub></summary>
+<summary><b>cv.txt</b> <sub>(for the recruiters 👋)</sub></summary>
 <br/>
 
 **Mercari, Inc.**, SWE Intern · Tokyo · Aug–Oct 2026<br/>
@@ -56,10 +49,6 @@ Adaptive AI tutor for **7,000+** government operators across **3,500+** centers.
 
 **Tools:** TypeScript · Go · Python · React / Next.js · Node · PostgreSQL + pgvector · MongoDB · Redis · PyTorch · LLMs, agents, RAG, MCP · AWS · Docker · Kubernetes
 
-[full résumé →](https://rishipaul.com)
-
 </details>
-
-<a href="mailto:rishipaulstudy@gmail.com"><img src="./assets/footer.svg" width="100%" alt="got something weird to build? say hi" /></a>
 
 <p align="center"><img src="https://komarev.com/ghpvc/?username=rishicds&label=visitors&color=8a1020&style=flat-square" alt="visitors" /></p>
